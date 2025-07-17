@@ -22,8 +22,9 @@ def main():
     drawables = pygame.sprite.Group()
     asteroids = pygame.sprite.Group() 
     shots = pygame.sprite.Group()
+    player_state = pygame.sprite.Group()
 
-    Player.containers = (updatables, drawables)
+    Player.containers = (updatables, drawables, player_state)
     Asteroid.containers = (asteroids, updatables, drawables)
     AsteroidField.containers = (updatables)
     Shot.containers = (updatables, drawables, shots)
@@ -31,9 +32,9 @@ def main():
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
     asteroid_field = AsteroidField()
     score = 0
-    lives = 3
+    #lives = 3
 
-    while True:
+    while player_state:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return
@@ -45,7 +46,7 @@ def main():
         score_text = font.render((f"Score: {score}"), True, "white")
         screen.blit(score_text, (x,y))
 
-        lives_text = font.render((f"Lives Remaining: {lives}"), True, "white")
+        lives_text = font.render((f"Lives Remaining: {player.lives}"), True, "white")
         screen.blit(lives_text, (x-575,y))
 
         for drawable in drawables:
@@ -53,13 +54,9 @@ def main():
 
         for asteroid in asteroids:
             if asteroid.collision_check(player):
-                last_hit = pygame.time.get_ticks()
-                if last_hit > next_hit + 3000 and lives >= 0:
-                    lives -= 1
-                    next_hit = last_hit
-                if lives == 0:
-                    print("Game over!")
-                    return
+                if player.take_damage(1):
+                    player.kill()
+                
             for shot in shots:
                 if asteroid.collision_check(shot):
                     score += 1
@@ -69,6 +66,23 @@ def main():
         pygame.display.flip()
         dt = clock.tick() / 1000
         clock.tick(60)
+
+    else:
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return
+
+            updatables.update(dt)
+
+            screen.fill((0,0,0))
+            game_over_text = font.render((f"GAME OVER! Final Score: {score}"), True, "red")
+            got_pos = game_over_text.get_rect(center=((SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)))
+            screen.blit(game_over_text, got_pos)
+
+            pygame.display.flip()
+            dt = clock.tick() / 1000
+            clock.tick(60)
 
             
 

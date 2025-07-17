@@ -10,6 +10,8 @@ class Player(CircleShape):
         super().__init__(x, y, PLAYER_RADIUS)
         self.rotation = 0
         self.timer = 0
+        self.grace_period = 0
+        self.lives = 1
         
     
     # in the player class
@@ -30,6 +32,7 @@ class Player(CircleShape):
     def update(self, dt):
         keys = pygame.key.get_pressed()
         self.timer -= dt
+        self.grace_period -= dt
 
         if keys[pygame.K_a]:
             self.rotate(-dt)
@@ -56,3 +59,10 @@ class Player(CircleShape):
             forward = pygame.Vector2(0, 1).rotate(self.rotation)
             shot.velocity += forward * PLAYER_SHOOT_SPEED
             self.timer = PLAYER_SHOOT_COOLDOWN
+
+    def take_damage(self, damage):
+        if self.grace_period <= 0:
+            self.lives -= damage
+            self.grace_period = PLAYER_GRACE_PERIOD
+        if self.lives <= 0:
+            return True
