@@ -22,6 +22,6 @@ class CircleShape(pygame.sprite.Sprite):
         pass
 
 
-    def collision_check(self, asteroid):
-        dist = self.position.distance_to(asteroid.position)
-        return dist < (self.radius + asteroid.radius)
+    def collision_check(self, thing):
+        dist = self.position.distance_to(thing.position)
+        return dist < (self.radius + thing.radius)
