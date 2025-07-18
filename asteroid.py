@@ -24,7 +24,7 @@ class Asteroid(CircleShape):
 
         if self.radius <= ASTEROID_MIN_RADIUS:
             self.explode()
-            return 
+            return True
         
         new_direction = random.uniform(20, 50)
         
@@ -39,7 +39,7 @@ class Asteroid(CircleShape):
 
     def explode(self):
         for n in range(0,20):
-            new_direction = random.uniform(10, 300)
+            new_direction = random.uniform(0, 360)
             new_vel = self.velocity.rotate(new_direction)
             rock = Rock(self.position.x, self.position.y, ROCK_RADIUS)
             rock.velocity = new_vel * 3

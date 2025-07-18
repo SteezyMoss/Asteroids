@@ -65,7 +65,8 @@ def main():
                     score += 1
                     shot.kill()
                     if asteroid.split():
-                        asteroid.explode()
+                        score += 9
+                        #asteroid.explode()
 
 
         pygame.display.flip()
