@@ -13,4 +13,4 @@ wheels/
 pyproject.toml
 uv.lock
 .python-version
-brainstorm.txt
+brainstorm.md

@@ -4,6 +4,7 @@ from player import Player
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
 from shot import Shot
+from rock import Rock
 
 def main():
     pygame.init()
@@ -23,16 +24,17 @@ def main():
     asteroids = pygame.sprite.Group() 
     shots = pygame.sprite.Group()
     player_state = pygame.sprite.Group()
+    rocks = pygame.sprite.Group()
 
     Player.containers = (updatables, drawables, player_state)
     Asteroid.containers = (asteroids, updatables, drawables)
     AsteroidField.containers = (updatables)
     Shot.containers = (updatables, drawables, shots)
+    Rock.containers = (updatables, drawables)
 
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
     asteroid_field = AsteroidField()
     score = 0
-    #lives = 3
 
     while player_state:
         for event in pygame.event.get():
@@ -44,7 +46,8 @@ def main():
         screen.fill((0,0,0))
 
         score_text = font.render((f"Score: {score}"), True, "white")
-        screen.blit(score_text, (x,y))
+        st_pos = score_text.get_rect(center=((SCREEN_WIDTH / 2, SCREEN_HEIGHT / 1.035)))
+        screen.blit(score_text, st_pos)
 
         lives_text = font.render((f"Lives Remaining: {player.lives}"), True, "white")
         screen.blit(lives_text, (x-575,y))
@@ -60,8 +63,10 @@ def main():
             for shot in shots:
                 if asteroid.collision_check(shot):
                     score += 1
-                    asteroid.split()
                     shot.kill()
+                    if asteroid.split():
+                        asteroid.explode()
+
 
         pygame.display.flip()
         dt = clock.tick() / 1000
