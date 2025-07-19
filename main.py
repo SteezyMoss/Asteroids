@@ -5,6 +5,7 @@ from asteroid import Asteroid
 from asteroidfield import AsteroidField
 from shot import Shot
 from rock import Rock
+from powerups import *
 
 def main():
     pygame.init()
@@ -24,13 +25,14 @@ def main():
     asteroids = pygame.sprite.Group() 
     shots = pygame.sprite.Group()
     player_state = pygame.sprite.Group()
-    rocks = pygame.sprite.Group()
+    boosts = pygame.sprite.Group()
 
     Player.containers = (updatables, drawables, player_state)
     Asteroid.containers = (asteroids, updatables, drawables)
     AsteroidField.containers = (updatables)
     Shot.containers = (updatables, drawables, shots)
     Rock.containers = (updatables, drawables)
+    Boost.containers = (updatables, drawables, boosts)
 
     player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
     asteroid_field = AsteroidField()
@@ -66,8 +68,11 @@ def main():
                     shot.kill()
                     if asteroid.split():
                         score += 9
-                        #asteroid.explode()
 
+        for boost in boosts: 
+            if boost.collision_check(player):
+                player.speed_boost(1)
+                boost.kill()
 
         pygame.display.flip()
         dt = clock.tick() / 1000

@@ -1,6 +1,7 @@
 import pygame
 import random
 from asteroid import Asteroid
+from powerups import *
 from constants import *
 
 
@@ -31,13 +32,18 @@ class AsteroidField(pygame.sprite.Sprite):
     def __init__(self):
         pygame.sprite.Sprite.__init__(self, self.containers)
         self.spawn_timer = 0.0
+        self.boost_timer = 0.0
 
     def spawn(self, radius, position, velocity):
         asteroid = Asteroid(position.x, position.y, radius)
         asteroid.velocity = velocity
 
+    def spawn_boost(self, radius, x, y):
+        boost = Boost(x, y, radius)   
+
     def update(self, dt):
         self.spawn_timer += dt
+        
         if self.spawn_timer > ASTEROID_SPAWN_RATE:
             self.spawn_timer = 0
 
@@ -49,4 +55,13 @@ class AsteroidField(pygame.sprite.Sprite):
             position = edge[1](random.uniform(0, 1))
             kind = random.randint(1, ASTEROID_KINDS)
             self.spawn(ASTEROID_MIN_RADIUS * kind, position, velocity)
+
+        # spawn a new boost on the map
+        self.boost_timer += dt
+        if self.boost_timer > BOOST_SPAWN_RATE: 
+            self.boost_timer = 0
+            boost_x = random.randint(0, SCREEN_WIDTH - 50)
+            boost_y = random.randint(0, SCREEN_HEIGHT - 25)
+            self.spawn_boost(2, boost_x, boost_y)
+            
         

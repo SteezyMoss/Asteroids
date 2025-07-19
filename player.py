@@ -2,6 +2,9 @@ import pygame
 from circleshape import CircleShape
 from shot import Shot
 from constants import *
+from powerups import Boost
+
+b = Boost
 
 
 
@@ -11,10 +14,9 @@ class Player(CircleShape):
         self.rotation = 0
         self.timer = 0
         self.grace_period = 0
-        self.lives = 1
+        self.lives = 3
+        self.speed_multiplier = 1
         
-    
-    # in the player class
     def triangle(self):
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
         right = pygame.Vector2(0, 1).rotate(self.rotation + 90) * self.radius / 1.5
@@ -41,7 +43,7 @@ class Player(CircleShape):
             self.rotate(dt)
 
         if keys[pygame.K_w]:
-            self.move(dt)
+            self.move(dt, self.speed_multiplier)
 
         if keys[pygame.K_s]:
             self.move(-dt)
@@ -49,9 +51,9 @@ class Player(CircleShape):
         if keys[pygame.K_SPACE]:
             self.shoot()
 
-    def move(self, dt):
+    def move(self, dt, multiplier=1):
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
-        self.position += forward * PLAYER_SPEED * dt
+        self.position += (forward * PLAYER_SPEED * dt) * multiplier
 
     def shoot(self):
         if self.timer <= 0:
@@ -66,3 +68,7 @@ class Player(CircleShape):
             self.grace_period = PLAYER_GRACE_PERIOD
         if self.lives <= 0:
             return True
+        
+    def speed_boost(self, boost_type):
+        if boost_type == 1:
+            self.speed_multiplier = 2
