@@ -1,4 +1,5 @@
 import pygame
+import random
 from constants import *
 from player import Player
 from asteroid import Asteroid
@@ -71,12 +72,12 @@ def main():
 
         for boost in boosts: 
             if boost.collision_check(player):
-                player.speed_boost(1)
+                player.power_up(random.randint(1,2), dt)
                 boost.kill()
 
         pygame.display.flip()
         dt = clock.tick() / 1000
-        clock.tick(60)
+        clock.tick(144)
 
     else:
         while True:
